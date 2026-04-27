@@ -1,0 +1,820 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>سباق العباقرة - Genius Race</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 30px 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo .icon {
+            font-size: 5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-top: 10px;
+        }
+
+        .logo p {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .mode-btn.active {
+            border-color: #ffd93d;
+            background: rgba(255, 217, 61, 0.15);
+            box-shadow: 0 0 20px rgba(255, 217, 61, 0.2);
+        }
+
+        .mode-btn .mode-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .setup-section {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .setup-section.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #4d96ff;
+            box-shadow: 0 0 15px rgba(77, 150, 255, 0.2);
+        }
+
+        .input-group select option {
+            background: #24243e;
+            color: #fff;
+        }
+
+        .players-setup {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .players-setup h3 {
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            color: #ffd93d;
+        }
+
+        .player-name-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .player-name-input .player-emoji {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .player-name-input input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .team-assign {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 5px;
+        }
+
+        .team-assign select {
+            padding: 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4d96ff, #6bcb77);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(77, 150, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .room-info {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 217, 61, 0.1);
+            border-radius: 12px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .room-info .room-code {
+            font-size: 2.5rem;
+            font-weight: bold;
+            letter-spacing: 5px;
+            color: #ffd93d;
+        }
+
+        .players-list {
+            margin-top: 15px;
+        }
+
+        .players-list .player-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            justify-content: space-between;
+        }
+
+        .connected-players {
+            font-size: 0.85rem;
+            color: #aaa;
+            text-align: center;
+            margin: 8px 0;
+        }
+
+        .waiting-text {
+            text-align: center;
+            color: #ffd93d;
+            font-size: 0.9rem;
+            animation: pulse 2s infinite;
+            margin: 15px 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .game-link-area {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .game-link-area .link-text {
+            color: #aaa;
+            font-size: 0.8rem;
+            word-break: break-all;
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 8px 0;
+            user-select: all;
+        }
+
+        .copy-btn {
+            background: #ffd93d;
+            color: #000;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <div class="icon">🧠</div>
+            <h1>سباق العباقرة</h1>
+            <p>Genius Race - أسرع لاعب يحل اللغز يكسب!</p>
+        </div>
+
+        <!-- اختيار الوضع -->
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="selectMode('create')">
+                <span class="mode-icon">🏠</span>
+                إنشاء غرفة
+            </button>
+            <button class="mode-btn" onclick="selectMode('join')">
+                <span class="mode-icon">🚪</span>
+                انضمام لغرفة
+            </button>
+        </div>
+
+        <!-- إنشاء غرفة -->
+        <div id="createSection" class="setup-section active">
+            <div class="input-group">
+                <label>👤 اسمك (منشئ اللعبة)</label>
+                <input type="text" id="hostName" placeholder="اكتب اسمك..." maxlength="20">
+            </div>
+            <div class="input-group">
+                <label>👥 عدد اللاعبين الكلي (بما فيهم أنت)</label>
+                <select id="totalPlayers" onchange="updatePlayerSetup()">
+                    <option value="2">2 لاعبين</option>
+                    <option value="3">3 لاعبين</option>
+                    <option value="4" selected>4 لاعبين</option>
+                    <option value="5">5 لاعبين</option>
+                    <option value="6">6 لاعبين</option>
+                    <option value="7">7 لاعبين</option>
+                    <option value="8">8 لاعبين</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>🎭 نظام اللعب</label>
+                <select id="gameMode" onchange="toggleTeamSetup()">
+                    <option value="solo">فرادي (كل واحد ضد الكل)</option>
+                    <option value="teams">فرق (تقسيم اللاعبين لفرق)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>🎯 عدد الجولات</label>
+                <select id="totalRounds">
+                    <option value="5">5 جولات</option>
+                    <option value="10" selected>10 جولات</option>
+                    <option value="15">15 جولة</option>
+                    <option value="20">20 جولة</option>
+                </select>
+            </div>
+
+            <!-- أسماء اللاعبين -->
+            <div class="players-setup" id="playersSetup">
+                <h3>✏️ أسماء اللاعبين</h3>
+                <div id="playerNamesContainer"></div>
+            </div>
+
+            <div id="teamsContainer" style="display:none;">
+                <div class="input-group">
+                    <label>🔴 اسم الفريق الأول</label>
+                    <input type="text" id="team1Name" placeholder="الفريق الأحمر" value="الفريق الأحمر">
+                </div>
+                <div class="input-group">
+                    <label>🔵 اسم الفريق الثاني</label>
+                    <input type="text" id="team2Name" placeholder="الفريق الأزرق" value="الفريق الأزرق">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="createRoom()">
+                🚀 إنشاء الغرفة وبدء اللعبة
+            </button>
+        </div>
+
+        <!-- انضمام لغرفة -->
+        <div id="joinSection" class="setup-section">
+            <div class="input-group">
+                <label>👤 اسمك</label>
+                <input type="text" id="joinName" placeholder="اكتب اسمك..." maxlength="20">
+            </div>
+            <div class="input-group">
+                <label>🔑 كود الغرفة</label>
+                <input type="text" id="roomCode" placeholder="أدخل كود الغرفة..." maxlength="20" style="text-align:center; letter-spacing:3px;">
+            </div>
+            <button class="btn btn-primary" onclick="joinRoom()">
+                🚪 انضم للغرفة
+            </button>
+        </div>
+
+        <!-- معلومات الغرفة (بعد الإنشاء) -->
+        <div class="room-info" id="roomInfo">
+            <p style="color:#aaa;">شارك كود الغرفة مع أصدقائك:</p>
+            <div class="room-code" id="roomCodeDisplay">------</div>
+            <div class="game-link-area">
+                <p style="font-size:0.8rem; color:#aaa;">أو أرسل لهم هذا الرابط:</p>
+                <div class="link-text" id="gameLink"></div>
+                <button class="copy-btn" onclick="copyLink()">📋 نسخ الرابط</button>
+            </div>
+            <div class="connected-players" id="connectedCount">0 لاعب متصل</div>
+            <div class="players-list" id="playersList"></div>
+            <div class="waiting-text" id="waitingText">⏳ في انتظار انضمام جميع اللاعبين...</div>
+            <button class="btn btn-primary" id="startGameBtn" onclick="startGame()" disabled>
+                🎮 ابدأ اللعبة!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'create';
+        let roomId = null;
+        let isHost = false;
+        let connectedPeers = [];
+        let myPeerId = null;
+        let peerConnections = {};
+        let dataChannels = {};
+        
+        // توليد ID فريد لكل لاعب
+        function generateId() {
+            return 'player_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        myPeerId = generateId();
+
+        // اختيار الوضع
+        function selectMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            event.target.closest('.mode-btn').classList.add('active');
+            
+            document.getElementById('createSection').classList.toggle('active', mode === 'create');
+            document.getElementById('joinSection').classList.toggle('active', mode === 'join');
+            
+            if (mode === 'create') {
+                document.getElementById('roomInfo').style.display = 'none';
+                updatePlayerSetup();
+            }
+        }
+
+        // تحديث إعدادات أسماء اللاعبين
+        function updatePlayerSetup() {
+            const total = parseInt(document.getElementById('totalPlayers').value);
+            const container = document.getElementById('playerNamesContainer');
+            const isTeams = document.getElementById('gameMode').value === 'teams';
+            
+            let html = '';
+            const emojis = ['😎', '🤩', '🧐', '🤓', '😤', '🦊', '🐯', '🦁'];
+            
+            for (let i = 0; i < total; i++) {
+                html += `
+                    <div class="player-name-input">
+                        <span class="player-emoji">${emojis[i] || '😊'}</span>
+                        <input type="text" id="playerName${i}" 
+                               placeholder="اللاعب ${i + 1}" 
+                               value="${i === 0 ? document.getElementById('hostName').value || 'القائد' : 'لاعب ' + (i + 1)}"
+                               ${i === 0 ? 'readonly style="opacity:0.7;"' : ''}>
+                        ${isTeams ? `
+                            <div class="team-assign">
+                                <select id="playerTeam${i}">
+                                    <option value="1">🔴</option>
+                                    <option value="2">🔵</option>
+                                </select>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+            
+            // تحديث اسم المنشئ تلقائياً
+            const hostInput = document.getElementById('hostName');
+            hostInput.addEventListener('input', () => {
+                const p0 = document.getElementById('playerName0');
+                if (p0) p0.value = hostInput.value || 'القائد';
+            });
+        }
+
+        // تبديل عرض إعدادات الفرق
+        function toggleTeamSetup() {
+            const isTeams = document.getElementById('gameMode').value === 'teams';
+            document.getElementById('teamsContainer').style.display = isTeams ? 'block' : 'none';
+            updatePlayerSetup();
+        }
+
+        // إنشاء غرفة
+        function createRoom() {
+            const hostName = document.getElementById('hostName').value.trim();
+            if (!hostName) {
+                alert('من فضلك اكتب اسمك!');
+                return;
+            }
+
+            roomId = 'GR-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+            isHost = true;
+            
+            // حفظ إعدادات اللعبة
+            const gameConfig = {
+                roomId: roomId,
+                hostId: myPeerId,
+                hostName: hostName,
+                totalPlayers: parseInt(document.getElementById('totalPlayers').value),
+                gameMode: document.getElementById('gameMode').value,
+                totalRounds: parseInt(document.getElementById('totalRounds').value),
+                players: [],
+                teams: null
+            };
+
+            // جمع أسماء اللاعبين
+            const total = gameConfig.totalPlayers;
+            for (let i = 0; i < total; i++) {
+                const nameInput = document.getElementById('playerName' + i);
+                const teamSelect = document.getElementById('playerTeam' + i);
+                gameConfig.players.push({
+                    id: i === 0 ? myPeerId : null,
+                    name: nameInput ? nameInput.value : 'لاعب ' + (i + 1),
+                    team: teamSelect ? parseInt(teamSelect.value) : 0
+                });
+            }
+
+            if (gameConfig.gameMode === 'teams') {
+                gameConfig.teams = {
+                    team1: document.getElementById('team1Name').value || 'الفريق الأحمر',
+                    team2: document.getElementById('team2Name').value || 'الفريق الأزرق'
+                };
+            }
+
+            // تخزين الإعدادات
+            localStorage.setItem('gameConfig_' + roomId, JSON.stringify(gameConfig));
+            localStorage.setItem('myPlayerInfo', JSON.stringify({
+                peerId: myPeerId,
+                name: hostName,
+                isHost: true,
+                roomId: roomId
+            }));
+
+            // عرض معلومات الغرفة
+            showRoomInfo(gameConfig);
+            
+            // بدء انتظار الاتصالات
+            startHosting();
+        }
+
+        // عرض معلومات الغرفة
+        function showRoomInfo(config) {
+            document.getElementById('createSection').style.display = 'none';
+            document.getElementById('joinSection').style.display = 'none';
+            document.querySelector('.mode-selector').style.display = 'none';
+            
+            const roomInfo = document.getElementById('roomInfo');
+            roomInfo.style.display = 'block';
+            document.getElementById('roomCodeDisplay').textContent = config.roomId;
+            
+            // إنشاء رابط اللعبة
+            const gameUrl = window.location.href.split('?')[0] + '?room=' + config.roomId;
+            document.getElementById('gameLink').textContent = gameUrl;
+            
+            updatePlayersList(config);
+        }
+
+        // تحديث قائمة اللاعبين
+        function updatePlayersList(config) {
+            const list = document.getElementById('playersList');
+            const connectedPeerIds = [myPeerId, ...connectedPeers.map(p => p.id)];
+            
+            let html = '';
+            config.players.forEach((player, index) => {
+                const isConnected = connectedPeerIds.includes(player.id) || (index === 0);
+                html += `
+                    <div class="player-item">
+                        <span>${index + 1}. ${player.name} ${player.team === 1 ? '🔴' : player.team === 2 ? '🔵' : ''}</span>
+                        <span style="color: ${isConnected ? '#6bcb77' : '#ff6b6b'};">${isConnected ? '✅ متصل' : '⏳ منتظر'}</span>
+                    </div>
+                `;
+            });
+            
+            list.innerHTML = html;
+            
+            const connectedCount = connectedPeerIds.length;
+            document.getElementById('connectedCount').textContent = `${connectedCount} / ${config.totalPlayers} لاعب متصل`;
+            
+            // تفعيل زر البدء
+            const allConnected = connectedCount >= config.totalPlayers;
+            document.getElementById('startGameBtn').disabled = !allConnected;
+            document.getElementById('waitingText').style.display = allConnected ? 'none' : 'block';
+        }
+
+        // نسخ الرابط
+        function copyLink() {
+            const linkText = document.getElementById('gameLink').textContent;
+            navigator.clipboard.writeText(linkText).then(() => {
+                alert('✅ تم نسخ الرابط! أرسله لأصدقائك');
+            }).catch(() => {
+                prompt('انسخ الرابط يدوياً:', linkText);
+            });
+        }
+
+        // بدء الاستضافة (محاكاة P2P باستخدام localStorage للتواصل بين التابات)
+        function startHosting() {
+            // في النسخة الحقيقية، هنا هنستخدم WebRTC
+            // لكن عشان نبسطها ونتأكد إنها تشتغل على كل المتصفحات،
+            // هنستخدم localStorage كـ "غرفة محاكاة" للتواصل بين اللاعبين
+            
+            const config = JSON.parse(localStorage.getItem('gameConfig_' + roomId));
+            
+            // تحديث دوري للتحقق من اللاعبين الجدد
+            const checkInterval = setInterval(() => {
+                const peers = JSON.parse(localStorage.getItem('peers_' + roomId) || '[]');
+                connectedPeers = peers.filter(p => p.id !== myPeerId);
+                
+                // تعيين IDs للاعبين المنضمين
+                let updated = false;
+                config.players.forEach((player, index) => {
+                    if (index > 0 && !player.id && connectedPeers[index - 1]) {
+                        player.id = connectedPeers[index - 1].id;
+                        updated = true;
+                    }
+                });
+                
+                if (updated) {
+                    localStorage.setItem('gameConfig_' + roomId, JSON.stringify(config));
+                }
+                
+                updatePlayersList(config);
+                
+                if (config.players.every((p, i) => i === 0 || p.id)) {
+                    clearInterval(checkInterval);
+                }
+            }, 1000);
+        }
+
+        // انضمام لغرفة
+        function joinRoom() {
+            const name = document.getElementById('joinName').value.trim();
+            const code = document.getElementById('roomCode').value.trim().toUpperCase();
+            
+            if (!name || !code) {
+                alert('من فضلك اكتب اسمك وكود الغرفة!');
+                return;
+            }
+
+            const config = JSON.parse(localStorage.getItem('gameConfig_' + code));
+            if (!config) {
+                // محاولة قراءة الكود من الرابط
+                const urlParams = new URLSearchParams(window.location.search);
+                const roomFromUrl = urlParams.get('room');
+                if (roomFromUrl) {
+                    document.getElementById('roomCode').value = roomFromUrl;
+                    joinRoom();
+                    return;
+                }
+                alert('❌ الغرفة غير موجودة! تأكد من الكود.');
+                return;
+            }
+
+            roomId = code;
+            isHost = false;
+            
+            // إضافة هذا اللاعب للقائمة
+            const peerInfo = {
+                id: myPeerId,
+                name: name,
+                joinedAt: Date.now()
+            };
+            
+            let peers = JSON.parse(localStorage.getItem('peers_' + roomId) || '[]');
+            if (!peers.find(p => p.id === myPeerId)) {
+                peers.push(peerInfo);
+                localStorage.setItem('peers_' + roomId, JSON.stringify(peers));
+            }
+            
+            // تعيين ID اللاعب في الإعدادات
+            let playerAssigned = false;
+            config.players.forEach((player, index) => {
+                if (index > 0 && !player.id && !playerAssigned) {
+                    player.id = myPeerId;
+                    playerAssigned = true;
+                }
+            });
+            localStorage.setItem('gameConfig_' + roomId, JSON.stringify(config));
+            
+            // حفظ معلومات اللاعب
+            localStorage.setItem('myPlayerInfo', JSON.stringify({
+                peerId: myPeerId,
+                name: name,
+                isHost: false,
+                roomId: roomId
+            }));
+            
+            // الانتظار حتى يبدأ المضيف اللعبة
+            document.getElementById('joinSection').innerHTML = `
+                <div style="text-align:center; padding:30px;">
+                    <div style="font-size:4rem;">⏳</div>
+                    <h3>تم الانضمام بنجاح!</h3>
+                    <p style="color:#aaa;">في انتظار أن يبدأ منشئ اللعبة...</p>
+                    <p style="color:#ffd93d;">الغرفة: ${roomId}</p>
+                </div>
+            `;
+            
+            // مراقبة بدء اللعبة
+            const gameCheck = setInterval(() => {
+                const gameStarted = localStorage.getItem('gameStarted_' + roomId);
+                if (gameStarted === 'true') {
+                    clearInterval(gameCheck);
+                    window.location.href = 'game.html?room=' + roomId;
+                }
+            }, 1000);
+        }
+
+        // بدء اللعبة
+        function startGame() {
+            if (!isHost) return;
+            
+            const config = JSON.parse(localStorage.getItem('gameConfig_' + roomId));
+            if (!config) return;
+            
+            // التحقق من اكتمال اللاعبين
+            const allReady = config.players.every((p, i) => i === 0 || p.id);
+            if (!allReady) {
+                alert('لم ينضم جميع اللاعبين بعد!');
+                return;
+            }
+            
+            // إشارة بدء اللعبة
+            localStorage.setItem('gameStarted_' + roomId, 'true');
+            localStorage.setItem('currentRound_' + roomId, '0');
+            
+            // التوجيه لصفحة اللعبة
+            window.location.href = 'game.html?room=' + roomId;
+        }
+
+        // تحميل الرابط إذا كان فيه كود غرفة
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomFromUrl = urlParams.get('room');
+            
+            if (roomFromUrl) {
+                selectMode('join');
+                document.getElementById('roomCode').value = roomFromUrl;
+                
+                // محاولة الانضمام تلقائياً إذا كان فيه اسم
+                const savedInfo = JSON.parse(localStorage.getItem('myPlayerInfo') || '{}');
+                if (savedInfo.roomId === roomFromUrl) {
+                    document.getElementById('joinName').value = savedInfo.name || '';
+                }
+            }
+            
+            updatePlayerSetup();
+            
+            // مستمع لتغيير اسم المضيف
+            document.getElementById('hostName').addEventListener('input', updatePlayerSetup);
+            document.getElementById('gameMode').addEventListener('change', toggleTeamSetup);
+        });
+    </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>
