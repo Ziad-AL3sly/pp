@@ -2,13 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>سباق العباقرة - 100 لغز</title>
     <style>
         :root {
             --gold: #ffd93d;
             --red: #ff4757;
             --green: #2ed573;
+            --bg: #0f0c29;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -20,311 +21,297 @@
             justify-content: center;
             align-items: center;
             color: #fff;
-            overflow: hidden;
+            overflow-y: auto;
+            overflow-x: hidden;
             touch-action: manipulation;
             user-select: none;
             -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
         
-        .game-container {
+        .game-wrapper {
             width: 100%;
             max-width: 500px;
-            height: 100vh;
-            max-height: 900px;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             padding: 10px;
-            gap: 8px;
+            gap: 10px;
         }
         
-        .game-header {
+        .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 15px;
-            background: rgba(255,255,255,0.04);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,215,0,0.2);
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,215,0,0.3);
             border-radius: 20px;
+            backdrop-filter: blur(10px);
         }
         
-        .round-info {
+        .round-badge {
             font-weight: 800;
-            font-size: 0.9rem;
-            color: var(--gold);
+            font-size: 0.85rem;
+            color: #ffd93d;
         }
         
-        .timer-box {
+        .timer {
             display: flex;
             align-items: center;
             gap: 5px;
-            background: rgba(0,0,0,0.4);
-            padding: 6px 14px;
+            background: rgba(0,0,0,0.5);
+            padding: 8px 15px;
             border-radius: 25px;
             border: 2px solid rgba(255,255,255,0.2);
-            transition: all 0.3s;
+            transition: 0.3s;
         }
         
-        .timer-box.urgent {
+        .timer.urgent {
             border-color: #ff4757;
+            animation: pulse 0.5s infinite;
             background: rgba(255,71,87,0.2);
-            animation: pulse 0.6s infinite;
         }
         
         @keyframes pulse {
-            0%,100% { box-shadow: 0 0 5px #ff4757; }
-            50% { box-shadow: 0 0 25px #ff4757; }
+            0%,100% { box-shadow: 0 0 10px #ff4757; }
+            50% { box-shadow: 0 0 30px #ff4757; }
         }
         
-        .timer-value { font-size: 1.5rem; font-weight: 900; min-width: 30px; text-align: center; }
+        .timer-num {
+            font-size: 1.6rem;
+            font-weight: 900;
+            min-width: 30px;
+            text-align: center;
+        }
         
-        .score-box {
+        .score {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             background: rgba(255,215,0,0.1);
-            padding: 6px 14px;
+            padding: 8px 15px;
             border-radius: 25px;
             border: 1px solid rgba(255,215,0,0.4);
         }
         
-        .score-value { font-weight: 800; font-size: 1.1rem; color: var(--gold); }
+        .score-num {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #ffd93d;
+        }
         
-        .progress-wrap {
+        .progress {
             height: 6px;
-            background: rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.1);
             border-radius: 10px;
             overflow: hidden;
         }
         
-        .progress-fill {
+        .progress-bar {
             height: 100%;
-            background: linear-gradient(90deg, #ffd93d, #ff6b6b, #ffd93d);
-            background-size: 200% 100%;
+            background: linear-gradient(90deg, #ffd93d, #ff6b6b);
             border-radius: 10px;
-            transition: width 0.5s ease;
-            animation: shimmer 2s infinite;
+            transition: width 0.5s;
         }
         
-        @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
-        
-        .puzzle-area {
+        .puzzle-card {
             flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: rgba(255,255,255,0.025);
-            backdrop-filter: blur(25px);
+            background: rgba(255,255,255,0.03);
             border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 28px;
-            padding: 20px 15px;
+            border-radius: 25px;
+            padding: 25px 15px;
+            backdrop-filter: blur(10px);
+            min-height: 400px;
         }
         
-        .difficulty-badge {
+        .diff-tag {
             font-size: 0.75rem;
             font-weight: 700;
-            padding: 5px 16px;
+            padding: 6px 18px;
             border-radius: 20px;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
         }
         
         .diff-easy { background: rgba(46,213,115,0.2); color: #2ed573; border: 1px solid #2ed573; }
         .diff-medium { background: rgba(255,217,61,0.2); color: #ffd93d; border: 1px solid #ffd93d; }
         .diff-hard { background: rgba(255,71,87,0.2); color: #ff4757; border: 1px solid #ff4757; }
         
-        .question-text {
+        .question {
             font-size: 1.3rem;
             font-weight: 700;
             text-align: center;
-            line-height: 1.7;
-            margin-bottom: 20px;
-            text-shadow: 0 2px 15px rgba(0,0,0,0.6);
-            padding: 0 5px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            word-break: break-word;
         }
         
-        .answers-grid {
+        .answers {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
             width: 100%;
-            max-width: 420px;
+            max-width: 400px;
         }
         
-        .answer-btn {
-            padding: 16px 12px;
+        .ans-btn {
+            padding: 15px 10px;
             border: 2px solid rgba(255,255,255,0.2);
-            border-radius: 18px;
+            border-radius: 15px;
             background: rgba(255,255,255,0.06);
-            backdrop-filter: blur(10px);
             color: #fff;
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
             font-family: inherit;
             word-break: break-word;
-            min-height: 55px;
+            min-height: 50px;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
+            transition: 0.2s;
         }
         
-        .answer-btn:active { transform: scale(0.94); background: rgba(255,255,255,0.15); }
-        .answer-btn.correct { background: rgba(46,213,115,0.4) !important; border-color: #2ed573 !important; }
-        .answer-btn.wrong { background: rgba(255,71,87,0.5) !important; border-color: #ff4757 !important; }
-        .answer-btn.disabled { pointer-events: none; opacity: 0.5; }
+        .ans-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.2); }
+        .ans-btn.correct { background: rgba(46,213,115,0.5) !important; border-color: #2ed573 !important; }
+        .ans-btn.wrong { background: rgba(255,71,87,0.5) !important; border-color: #ff4757 !important; }
+        .ans-btn.locked { pointer-events: none; opacity: 0.5; }
         
-        .feedback-msg {
+        .feedback {
             text-align: center;
             font-size: 1rem;
             font-weight: 700;
-            margin-top: 12px;
-            min-height: 24px;
+            margin-top: 15px;
+            min-height: 25px;
         }
         
-        .feedback-msg.success { color: #2ed573; }
-        .feedback-msg.error { color: #ff4757; }
-        .feedback-msg.timeout { color: #ffa502; }
+        .feedback.good { color: #2ed573; }
+        .feedback.bad { color: #ff4757; }
+        .feedback.wait { color: #ffa502; }
         
-        .players-bar {
+        .players-row {
             display: flex;
             gap: 8px;
             overflow-x: auto;
-            padding: 10px 12px;
-            background: rgba(255,255,255,0.03);
-            backdrop-filter: blur(15px);
+            padding: 10px;
+            background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.1);
             border-radius: 20px;
             scrollbar-width: none;
         }
         
-        .players-bar::-webkit-scrollbar { display: none; }
+        .players-row::-webkit-scrollbar { display: none; }
         
         .player-chip {
             flex-shrink: 0;
             text-align: center;
-            padding: 8px 14px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            min-width: 70px;
-            border: 1px solid rgba(255,255,255,0.08);
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 12px;
+            min-width: 65px;
+            border: 1px solid transparent;
         }
         
-        .player-chip.top-player {
+        .player-chip.lead {
             border-color: rgba(255,215,0,0.6);
             background: rgba(255,215,0,0.1);
-            box-shadow: 0 0 15px rgba(255,215,0,0.2);
         }
         
-        .player-chip .chip-name {
+        .player-chip .pname {
             font-size: 0.7rem;
-            color: #bbb;
+            color: #aaa;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 80px;
+            max-width: 70px;
         }
         
-        .player-chip .chip-score { font-size: 1.1rem; font-weight: 800; }
-        .player-chip.top-player .chip-score { color: var(--gold); }
+        .player-chip .pscore {
+            font-size: 1rem;
+            font-weight: 800;
+        }
+        
+        .player-chip.lead .pscore { color: #ffd93d; }
         
         .overlay {
             display: none;
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            inset: 0;
             background: rgba(0,0,0,0.9);
             backdrop-filter: blur(15px);
-            z-index: 1000;
+            z-index: 999;
             justify-content: center;
             align-items: center;
-            flex-direction: column;
         }
         
         .overlay.show { display: flex; }
         
         .final-card {
             background: linear-gradient(160deg, #1a1a3e, #0f0f2a);
-            border-radius: 30px;
-            padding: 30px 20px;
+            border-radius: 25px;
+            padding: 25px;
             text-align: center;
             width: 90%;
-            max-width: 440px;
+            max-width: 420px;
             border: 2px solid rgba(255,215,0,0.5);
         }
         
-        .trophy-icon { font-size: 5rem; animation: bounce 1s infinite; }
-        
+        .trophy { font-size: 4rem; animation: bounce 1s infinite; }
         @keyframes bounce {
             0%,100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
+            50% { transform: translateY(-15px); }
         }
         
-        .final-card h2 {
-            color: var(--gold);
-            font-size: 1.8rem;
-            margin: 10px 0 20px;
-        }
+        .final-card h2 { color: #ffd93d; font-size: 1.5rem; margin: 10px 0 15px; }
         
-        .ranking-list {
-            text-align: right;
-            margin: 15px 0 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+        .rank-list { display: flex; flex-direction: column; gap: 8px; margin: 15px 0; }
         
-        .rank-row {
+        .rank-item {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 12px 15px;
+            padding: 10px 12px;
             background: rgba(255,255,255,0.04);
-            border-radius: 15px;
+            border-radius: 12px;
+            text-align: right;
         }
         
-        .rank-row.winner-row {
-            background: rgba(255,215,0,0.12);
-            border: 1px solid rgba(255,215,0,0.4);
-        }
+        .rank-item.winner { background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3); }
         
-        .rank-medal { font-size: 1.8rem; width: 35px; text-align: center; }
-        .rank-name { flex: 1; font-weight: 600; }
-        .rank-points { font-weight: 800; color: var(--gold); }
+        .medal { font-size: 1.5rem; width: 30px; text-align: center; }
+        .rname { flex: 1; font-weight: 600; }
+        .rpoints { font-weight: 800; color: #ffd93d; }
         
         .btn {
-            padding: 15px 30px;
+            padding: 12px 25px;
             border: none;
-            border-radius: 30px;
+            border-radius: 25px;
             font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
             font-family: inherit;
             margin: 5px;
-            transition: all 0.3s;
         }
         
-        .btn-primary {
+        .btn-gold {
             background: linear-gradient(135deg, #ffd93d, #ffa502);
             color: #000;
-            box-shadow: 0 8px 30px rgba(255,165,2,0.4);
         }
         
-        .btn-secondary {
+        .btn-ghost {
             background: rgba(255,255,255,0.1);
             color: #fff;
             border: 1px solid rgba(255,255,255,0.3);
         }
         
-        .connection-status {
+        .status-msg {
             position: fixed;
-            top: 15px;
+            top: 10px;
             left: 50%;
             transform: translateX(-50%);
             background: rgba(0,0,0,0.8);
@@ -332,50 +319,56 @@
             padding: 8px 20px;
             border-radius: 20px;
             font-size: 0.8rem;
-            z-index: 999;
+            z-index: 998;
             border: 1px solid rgba(255,215,0,0.4);
+            white-space: nowrap;
+        }
+
+        @media (max-width: 380px) {
+            .question { font-size: 1.1rem; }
+            .ans-btn { font-size: 0.85rem; padding: 12px 8px; }
+            .header { padding: 10px; }
+            .timer-num { font-size: 1.3rem; }
         }
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
-    <div class="connection-status" id="connectionStatus">🟡 جاري الاتصال باللاعبين...</div>
+    <div class="status-msg" id="status">🟡 جاري الاتصال...</div>
 
-    <div class="game-container">
-        <div class="game-header">
-            <span class="round-info" id="roundInfo">🎯 جولة 1/15</span>
-            <div class="timer-box" id="timerBox">
+    <div class="game-wrapper" id="game">
+        <div class="header">
+            <span class="round-badge" id="roundInfo">🎯 جولة 1/15</span>
+            <div class="timer" id="timerBox">
                 <span>⏱️</span>
-                <span class="timer-value" id="timerValue">15</span>
+                <span class="timer-num" id="timerValue">15</span>
             </div>
-            <div class="score-box">
+            <div class="score">
                 <span>⭐</span>
-                <span class="score-value" id="scoreValue">0</span>
+                <span class="score-num" id="scoreValue">0</span>
             </div>
         </div>
 
-        <div class="progress-wrap">
-            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        <div class="progress"><div class="progress-bar" id="progressFill" style="width:0%"></div></div>
+
+        <div class="puzzle-card">
+            <div class="diff-tag diff-easy" id="diffBadge">🟢 سهل</div>
+            <div class="question" id="questionText">في انتظار اللغز...</div>
+            <div class="answers" id="answersGrid"></div>
+            <div class="feedback" id="feedbackMsg"></div>
         </div>
 
-        <div class="puzzle-area">
-            <div class="difficulty-badge diff-easy" id="diffBadge">🟢 سهل</div>
-            <div class="question-text" id="questionText">في انتظار بدء اللعبة...</div>
-            <div class="answers-grid" id="answersGrid"></div>
-            <div class="feedback-msg" id="feedbackMsg"></div>
-        </div>
-
-        <div class="players-bar" id="playersBar"></div>
+        <div class="players-row" id="playersBar"></div>
     </div>
 
-    <div class="overlay" id="gameOverOverlay">
+    <div class="overlay" id="endOverlay">
         <div class="final-card">
-            <div class="trophy-icon">🏆</div>
+            <div class="trophy">🏆</div>
             <h2 id="finalTitle">انتهت اللعبة!</h2>
-            <div class="ranking-list" id="rankingList"></div>
-            <button class="btn btn-primary" onclick="restartGame()">🔄 العب مرة أخرى</button>
-            <button class="btn btn-secondary" onclick="location.reload()">🏠 الرئيسية</button>
+            <div class="rank-list" id="rankingList"></div>
+            <button class="btn btn-gold" onclick="restartGame()">🔄 العب تاني</button>
+            <button class="btn btn-ghost" onclick="location.reload()">🏠 الرئيسية</button>
         </div>
     </div>
 
@@ -383,302 +376,335 @@
     
     <script>
         // ==================== المتغيرات ====================
-        let roomId, gameConfig, myPlayerInfo;
-        let currentRound = 0, myScore = 0, timeLeft = 15;
-        let timerInterval, isPuzzleActive = false, hasAnswered = false;
-        let totalRounds = 15, allScores = {};
-        let peer, connections = {};
+        let roomId, config, myInfo;
+        let round = 0, myScore = 0, timeLeft = 15;
+        let timer, active = false, answered = false;
+        let totalRounds = 15, scores = {};
+        let peer, conns = {};
 
         // ==================== 100 لغز ====================
         const PUZZLES = [
             { q:'شيء يمشي بلا قدمين؟', opts:['الوقت','الهواء','الظل','الصوت'], correct:0, diff:'easy' },
             { q:'شيء له عين ولا يرى؟', opts:['الإبرة','المرآة','الكاميرا','النظارة'], correct:0, diff:'easy' },
-            { q:'ما هو الشيء الذي إذا أخذت منه كبر؟', opts:['الحفرة','النار','العمر','الكتاب'], correct:0, diff:'easy' },
+            { q:'إذا أخذت منه كبر؟', opts:['الحفرة','النار','العمر','الكتاب'], correct:0, diff:'easy' },
             { q:'له أسنان ولا يعض؟', opts:['المشط','المنشار','السكين','المفتاح'], correct:0, diff:'easy' },
-            { q:'ما هو الشيء الذي يكتب ولا يقرأ؟', opts:['القلم','الطابعة','اللوح','الكتاب'], correct:0, diff:'easy' },
-            { q:'شيء إذا وضعته في الثلاجة لا يبرد؟', opts:['الفلفل الحار','الثلج','الماء','الزجاج'], correct:0, diff:'easy' },
-            { q:'شيء كلما زاد نقص؟', opts:['العمر','المال','العلم','الطعام'], correct:0, diff:'easy' },
-            { q:'شيء موجود في السماء وإذا أضفت له حرف صار في الأرض؟', opts:['نجم','قمر','سحاب','طير'], correct:0, diff:'easy' },
-            { q:'ما هو الشيء الذي يقرصك ولا تراه؟', opts:['الجوع','البرد','الحرارة','الألم'], correct:0, diff:'easy' },
-            { q:'شيء له رقبة وليس له رأس؟', opts:['الزجاجة','القميص','الكوب','الإبريق'], correct:0, diff:'easy' },
-            { q:'بيت بلا أبواب ولا نوافذ؟', opts:['البيض','القبر','الصندوق','الكهف'], correct:0, diff:'easy' },
-            { q:'شيء كلما مشى فقد جزء منه؟', opts:['الشمعة','القلم','الحذاء','العمر'], correct:0, diff:'easy' },
-            { q:'شيء إذا غلى جمد؟', opts:['البيض','الماء','الزيت','الثلج'], correct:0, diff:'easy' },
-            { q:'ما هو الشيء الذي لا يدخل إلا إذا ضربته؟', opts:['المسمار','الباب','الكرة','الجرس'], correct:0, diff:'easy' },
-            { q:'شيء يرى كل شيء وليس له عيون؟', opts:['المرآة','الكاميرا','التلسكوب','الشباك'], correct:0, diff:'easy' },
-            { q:'شيء إذا كسرته لا يصدر صوت؟', opts:['الصمت','الهواء','الحلم','الظل'], correct:0, diff:'easy' },
-            { q:'شيء يكتب ولا يمسح؟', opts:['القدر','التاريخ','الوشم','الذاكرة'], correct:0, diff:'easy' },
-            { q:'ما هو الشيء الذي يأكل ولا يشبع؟', opts:['النار','البحر','الزمن','الإنسان'], correct:0, diff:'easy' },
-            { q:'شيء له مفاتيح ولا يفتح؟', opts:['البيانو','الخريطة','القفل','الباب'], correct:0, diff:'easy' },
-            { q:'شيء له قلب ولا ينبض؟', opts:['الخس','الحجر','الخشب','الكتاب'], correct:0, diff:'easy' },
-            { q:'شيء له لسان ولا يتكلم؟', opts:['الحذاء','الكتاب','النار','الجرس'], correct:0, diff:'easy' },
-            { q:'شيء يختفي إذا قلت اسمه؟', opts:['الصمت','الظل','الهواء','السر'], correct:0, diff:'easy' },
-            { q:'شيء إذا وضعته في الماء لا يبتل؟', opts:['الظل','الزيت','البلاستيك','الضوء'], correct:0, diff:'easy' },
-            { q:'شيء يمشي على رأسه؟', opts:['المسمار','الإنسان','الدبوس','القلم'], correct:0, diff:'easy' },
-            { q:'شيء له جناحان ولا يطير؟', opts:['المروحة','الكتاب','الباب','الطائرة الورقية'], correct:0, diff:'easy' },
-            { q:'شيء يضرب ولا يؤلم؟', opts:['المثل','الهواء','الظل','الماء'], correct:0, diff:'easy' },
-            { q:'شيء له أربع أرجل ولا يمشي؟', opts:['الكرسي','الطاولة','السرير','الدولاب'], correct:0, diff:'easy' },
-            { q:'البحر بلا ماء؟', opts:['الخريطة','الصحراء','السراب','الكتاب'], correct:0, diff:'easy' },
+            { q:'يكتب ولا يقرأ؟', opts:['القلم','الطابعة','اللوح','الكتاب'], correct:0, diff:'easy' },
+            { q:'في الثلاجة لا يبرد؟', opts:['الفلفل الحار','الثلج','الماء','الزجاج'], correct:0, diff:'easy' },
+            { q:'كلما زاد نقص؟', opts:['العمر','المال','العلم','الطعام'], correct:0, diff:'easy' },
+            { q:'في السماء وبحرف في الأرض؟', opts:['نجم','قمر','سحاب','طير'], correct:0, diff:'easy' },
+            { q:'يقرصك ولا تراه؟', opts:['الجوع','البرد','الحرارة','الألم'], correct:0, diff:'easy' },
+            { q:'له رقبة بلا رأس؟', opts:['الزجاجة','القميص','الكوب','الإبريق'], correct:0, diff:'easy' },
+            { q:'بيت بلا أبواب؟', opts:['البيض','القبر','الصندوق','الكهف'], correct:0, diff:'easy' },
+            { q:'كلما مشى نقص؟', opts:['الشمعة','القلم','الحذاء','العمر'], correct:0, diff:'easy' },
+            { q:'إذا غلى جمد؟', opts:['البيض','الماء','الزيت','الثلج'], correct:0, diff:'easy' },
+            { q:'لا يدخل إلا بالضرب؟', opts:['المسمار','الباب','الكرة','الجرس'], correct:0, diff:'easy' },
+            { q:'يرى بدون عيون؟', opts:['المرآة','الكاميرا','التلسكوب','الشباك'], correct:0, diff:'easy' },
+            { q:'ينكسر بدون صوت؟', opts:['الصمت','الهواء','الحلم','الظل'], correct:0, diff:'easy' },
+            { q:'يكتب ولا يمسح؟', opts:['القدر','التاريخ','الوشم','الذاكرة'], correct:0, diff:'easy' },
+            { q:'يأكل ولا يشبع؟', opts:['النار','البحر','الزمن','الإنسان'], correct:0, diff:'easy' },
+            { q:'مفاتيح ولا يفتح؟', opts:['البيانو','الخريطة','القفل','الباب'], correct:0, diff:'easy' },
+            { q:'قلب ولا ينبض؟', opts:['الخس','الحجر','الخشب','الكتاب'], correct:0, diff:'easy' },
+            { q:'لسان ولا يتكلم؟', opts:['الحذاء','الكتاب','النار','الجرس'], correct:0, diff:'easy' },
+            { q:'يختفي بذكر اسمه؟', opts:['الصمت','الظل','الهواء','السر'], correct:0, diff:'easy' },
+            { q:'في الماء لا يبتل؟', opts:['الظل','الزيت','البلاستيك','الضوء'], correct:0, diff:'easy' },
+            { q:'يمشي على رأسه؟', opts:['المسمار','الإنسان','الدبوس','القلم'], correct:0, diff:'easy' },
+            { q:'جناحان ولا يطير؟', opts:['المروحة','الكتاب','الباب','الطائرة'], correct:0, diff:'easy' },
+            { q:'يضرب ولا يؤلم؟', opts:['المثل','الهواء','الظل','الماء'], correct:0, diff:'easy' },
+            { q:'أربع أرجل وما يمشيش؟', opts:['الكرسي','الطاولة','السرير','الدولاب'], correct:0, diff:'easy' },
+            { q:'بحر بلا ماء؟', opts:['الخريطة','الصحراء','السراب','الكتاب'], correct:0, diff:'easy' },
             { q:'نار بلا دخان؟', opts:['الشمس','المصباح','الشمعة','البرق'], correct:0, diff:'easy' },
-            { q:'شيء بلا بداية ولا نهاية؟', opts:['الدائرة','الوقت','الكون','الخاتم'], correct:0, diff:'easy' },
-            { q:'شيء لا يُرى إلا في الظلام؟', opts:['النجوم','الأحلام','الخفافيش','الأشباح'], correct:0, diff:'easy' },
-            { q:'شيء إذا انكسر لا يُصلح؟', opts:['البيض','الزجاج','القلب','العهد'], correct:0, diff:'easy' },
-            { q:'شيء لا ينام؟', opts:['القمر','الشمس','النجم','الليل'], correct:0, diff:'easy' },
-            { q:'مدينة لا يسكنها أحد؟', opts:['الخريطة','المقبرة','الصحراء','الذاكرة'], correct:0, diff:'medium' },
-            { q:'شيء يسمع بلا أذن ويتكلم بلا لسان؟', opts:['الهاتف','الراديو','الصدى','الكتاب'], correct:0, diff:'medium' },
-            { q:'ما هو الشيء الذي يمشي ويقف وليس له أرجل؟', opts:['الساعة','الوقت','الظل','القطار'], correct:0, diff:'medium' },
-            { q:'شيء له أوراق وليس شجرة؟', opts:['الكتاب','الزهرة','الدولار','التقويم'], correct:0, diff:'medium' },
-            { q:'ما هو الباب الذي لا يمكن فتحه؟', opts:['الباب المفتوح','باب السماء','باب الأمل','باب الجنة'], correct:0, diff:'medium' },
-            { q:'شيء يملأ المكان ولا يُرى؟', opts:['الهواء','الضوء','الصوت','الظلام'], correct:0, diff:'medium' },
-            { q:'ما هو الشيء الذي إذا ضربته بكى؟', opts:['الطبل','الجرس','الزجاج','المطرقة'], correct:0, diff:'medium' },
-            { q:'شيء يطير بلا جناح؟', opts:['الدخان','الوقت','الخيال','الغبار'], correct:0, diff:'medium' },
-            { q:'شيء ينام ولا يقوم؟', opts:['الميت','الجبل','الحجر','السرير'], correct:0, diff:'medium' },
-            { q:'شيء إذا دخل الماء لا يبتل؟', opts:['الضوء','الظل','الزيت','الصوت'], correct:0, diff:'medium' },
-            { q:'شيء تملكه لكن غيرك يستخدمه أكثر منك؟', opts:['اسمك','هاتفك','سيارتك','بيتك'], correct:0, diff:'medium' },
-            { q:'ما هو الشيء الذي إذا لمسته صرخ؟', opts:['الجرس','الطفل','القطة','النار'], correct:0, diff:'medium' },
-            { q:'شيء يولد كبيرًا ويصغر؟', opts:['العمر','القمر','النهر','الشجرة'], correct:0, diff:'medium' },
-            { q:'شيء يفتح ولا يغلق؟', opts:['العقل','القلب','الكتاب','الباب'], correct:0, diff:'medium' },
-            { q:'شيء له باب واحد؟', opts:['القلب','البيت','السيارة','القفص'], correct:0, diff:'medium' },
-            { q:'شيء إذا أعطيته كبر؟', opts:['النار','الطعام','المال','العلم'], correct:0, diff:'medium' },
-            { q:'شيء يمشي بلا صوت؟', opts:['الهواء','الشبح','الضوء','الحلم'], correct:0, diff:'medium' },
-            { q:'شيء يطير بالنهار وينام بالليل؟', opts:['الطائر','الفراشة','الشمس','الطائرة'], correct:0, diff:'medium' },
-            { q:'شيء إذا زاد غلا؟', opts:['الذهب','النفط','العلم','الألم'], correct:0, diff:'medium' },
-            { q:'شيء إذا نقص زاد؟', opts:['العقل','المال','الوزن','الطعام'], correct:0, diff:'medium' },
-            { q:'شيء يضحك ولا يبتسم؟', opts:['الوردة','القمر','الطفل','المهرج'], correct:0, diff:'medium' },
-            { q:'شيء يبكي بلا دموع؟', opts:['السحاب','الطفل','الحجر','التمثال'], correct:0, diff:'medium' },
-            { q:'شيء يُشترى ولا يُباع؟', opts:['العلم','الهواء','الماء','الذهب'], correct:0, diff:'medium' },
-            { q:'شيء لا يُقاس؟', opts:['الحب','الهواء','الزمن','المسافة'], correct:0, diff:'medium' },
-            { q:'شيء بلا روح لكنه يتحرك؟', opts:['السيارة','الريح','النهر','الدمية'], correct:0, diff:'medium' },
-            { q:'شيء إذا أخذته أعطاك؟', opts:['المعرفة','الطعام','المال','الحب'], correct:0, diff:'medium' },
-            { q:'شيء لا يُمسك؟', opts:['الظل','الماء','الهواء','النار'], correct:0, diff:'medium' },
-            { q:'شيء لا صوت له لكنه يُسمع؟', opts:['الفكرة','الصدى','القلب','الهمس'], correct:0, diff:'medium' },
-            { q:'شيء إذا توقف مات؟', opts:['القلب','الوقت','النهر','النار'], correct:0, diff:'medium' },
-            { q:'شيء يعيش بلا طعام؟', opts:['النار','الحجر','الظل','الماء'], correct:0, diff:'medium' },
-            { q:'شيء لا يمكن كسره؟', opts:['الماء','الهواء','الضوء','الزمن'], correct:0, diff:'medium' },
-            { q:'شيء إذا انطفأ مات؟', opts:['النار','الشمس','القمر','المصباح'], correct:0, diff:'medium' },
-            { q:'شيء لا يملك لكنه يعطي؟', opts:['الشمس','الشجرة','الأرض','البحر'], correct:0, diff:'medium' },
-            { q:'شيء يُولد من الماء؟', opts:['السمك','الثلج','الضفدع','البعوض'], correct:0, diff:'medium' },
-            { q:'شيء لا يُكسر (في النحو)؟', opts:['المبتدأ','الحجر','الحديد','الألماس'], correct:0, diff:'hard' },
-            { q:'شيء إذا أكلته كله تستفيد وإذا أكلت نصفه تموت؟', opts:['سمسم','فلفل','بيض','تفاح'], correct:0, diff:'hard' },
-            { q:'شيء لا يجري لكنه يمشي؟', opts:['الوقت','النهر','السحاب','الظل'], correct:0, diff:'hard' },
-            { q:'شيء بلا وزن؟', opts:['الفراغ','الهواء','النار','الضوء'], correct:0, diff:'hard' },
-            { q:'شيء لا نهاية له؟', opts:['الأعداد','الفضاء','الوقت','الخيال'], correct:0, diff:'hard' },
-            { q:'شيء له بداية ولا نهاية؟', opts:['النهر','الدائرة','الوقت','الكون'], correct:0, diff:'hard' },
-            { q:'شيء إذا ضاع لا يُعوض؟', opts:['الوقت','الصحة','الشرف','المال'], correct:0, diff:'hard' },
-            { q:'شيء يُقاس ولا يُرى؟', opts:['الذكاء','العمر','الوزن','الطول'], correct:0, diff:'hard' },
-            { q:'شيء إذا زاد خف؟', opts:['العقل','الظل','الهواء','النور'], correct:0, diff:'hard' },
-            { q:'شيء لا يُمسك لكنه يؤثر؟', opts:['الجاذبية','الحب','الزمن','الهواء'], correct:0, diff:'hard' },
-            { q:'شيء كلما ركض لا يتحرك؟', opts:['الظل','الحصان','الزمن','القلب'], correct:0, diff:'hard' },
-            { q:'شيء إذا قُطع ينمو؟', opts:['الشعر','الشجر','النهر','الطريق'], correct:0, diff:'hard' },
-            { q:'شيء إذا دخل لا يخرج؟', opts:['العمر','السهم','الظل','الماء'], correct:0, diff:'hard' },
-            { q:'شيء لا ينام ولا يستيقظ؟', opts:['الشمس','القلب','النار','القمر'], correct:0, diff:'hard' },
-            { q:'شيء يُولد ثم يموت ثم يعود؟', opts:['اليوم','النبات','الإنسان','الفراشة'], correct:0, diff:'hard' },
-            { q:'شيء لا يُرى إلا في الضوء؟', opts:['الظل','النجوم','الألوان','الأشعة'], correct:0, diff:'hard' },
-            { q:'شيء له نهاية ولا بداية؟', opts:['الدائرة','المستقيم','الوقت','الموت'], correct:0, diff:'hard' },
-            { q:'شيء لا يُكسر لكنه يُحطم؟', opts:['القلب','الزجاج','الأمل','العهد'], correct:0, diff:'hard' },
-            { q:'شيء يُسمع ولا يُرى؟', opts:['الصوت','الهواء','الروح','الفكرة'], correct:0, diff:'hard' },
-            { q:'شيء إذا كثر رخص؟', opts:['الكلام','المال','الذهب','النفط'], correct:0, diff:'hard' },
-            { q:'شيء إذا قل غلا؟', opts:['الذهب','الماس','النفط','الماء'], correct:0, diff:'hard' },
-            { q:'شيء لا يُقاس ولا يُلمس؟', opts:['الحب','الروح','الزمن','الفكر'], correct:0, diff:'hard' },
-            { q:'شيء يعيش في الظلام؟', opts:['الخفاش','النجوم','الخوف','الجريمة'], correct:0, diff:'hard' },
-            { q:'شيء لا يتوقف؟', opts:['الزمن','القلب','النهر','الريح'], correct:0, diff:'hard' },
-            { q:'شيء يختفي عند ظهوره؟', opts:['الظلام','النجوم','الخوف','الجهل'], correct:0, diff:'hard' },
-            { q:'شيء إذا سقط لا ينكسر؟', opts:['المطر','الظل','الثلج','الورق'], correct:0, diff:'hard' },
-            { q:'شيء لا يُشترى؟', opts:['الصحة','الحب','الوقت','المعرفة'], correct:0, diff:'hard' },
-            { q:'شيء إذا مات لا يُدفن؟', opts:['النار','الهواء','الضوء','الظل'], correct:0, diff:'hard' },
-            { q:'شيء كلما أخذت منه يكبر؟', opts:['الحفرة','النار','العمر','الظل'], correct:0, diff:'hard' },
-            { q:'شيء لا يُشترى بالمال؟', opts:['الصحة','الحب','الوقت','الأخلاق'], correct:0, diff:'hard' },
-            { q:'شيء إذا زاد نقص؟', opts:['العمر','الظل','النور','الجهل'], correct:0, diff:'hard' },
-            { q:'شيء إذا فقدته لا يعود؟', opts:['الوقت','الشباب','الثقة','الحياة'], correct:0, diff:'hard' },
-            { q:'شيء يمشي بلا رجلين ويبكي بلا عينين؟', opts:['السحاب','النهر','الريح','الدخان'], correct:0, diff:'hard' }
+            { q:'بلا بداية ولا نهاية؟', opts:['الدائرة','الوقت','الكون','الخاتم'], correct:0, diff:'easy' },
+            { q:'لا يُرى إلا بالظلام؟', opts:['النجوم','الأحلام','الخفافيش','الأشباح'], correct:0, diff:'easy' },
+            { q:'انكسر وما يتصلحش؟', opts:['البيض','الزجاج','القلب','العهد'], correct:0, diff:'easy' },
+            { q:'لا ينام؟', opts:['القمر','الشمس','النجم','الليل'], correct:0, diff:'easy' },
+            { q:'مدينة بلا سكان؟', opts:['الخريطة','المقبرة','الصحراء','الذاكرة'], correct:0, diff:'medium' },
+            { q:'يسمع ويتكلم بلا أذن ولسان؟', opts:['الهاتف','الراديو','الصدى','الكتاب'], correct:0, diff:'medium' },
+            { q:'يمشي ويقف بلا أرجل؟', opts:['الساعة','الوقت','الظل','القطار'], correct:0, diff:'medium' },
+            { q:'أوراق ومش شجرة؟', opts:['الكتاب','الزهرة','الدولار','التقويم'], correct:0, diff:'medium' },
+            { q:'باب لا ينفتح؟', opts:['الباب المفتوح','باب السما','باب الأمل','باب الجنة'], correct:0, diff:'medium' },
+            { q:'يملأ المكان وما يتشافش؟', opts:['الهواء','الضوء','الصوت','الظلام'], correct:0, diff:'medium' },
+            { q:'تضربه يعيط؟', opts:['الطبل','الجرس','الزجاج','المطرقة'], correct:0, diff:'medium' },
+            { q:'يطير بلا جناح؟', opts:['الدخان','الوقت','الخيال','الغبار'], correct:0, diff:'medium' },
+            { q:'ينام وما يقومش؟', opts:['الميت','الجبل','الحجر','السرير'], correct:0, diff:'medium' },
+            { q:'يدخل المية وما يتبلش؟', opts:['الضوء','الظل','الزيت','الصوت'], correct:0, diff:'medium' },
+            { q:'تملكه وغيرك يستخدمه أكتر؟', opts:['اسمك','هاتفك','سيارتك','بيتك'], correct:0, diff:'medium' },
+            { q:'تلمسه يصرخ؟', opts:['الجرس','الطفل','القطة','النار'], correct:0, diff:'medium' },
+            { q:'يتولد كبير ويصغر؟', opts:['العمر','القمر','النهر','الشجرة'], correct:0, diff:'medium' },
+            { q:'يفتح وما يتقفلش؟', opts:['العقل','القلب','الكتاب','الباب'], correct:0, diff:'medium' },
+            { q:'له باب واحد؟', opts:['القلب','البيت','السيارة','القفص'], correct:0, diff:'medium' },
+            { q:'تعطيه يكبر؟', opts:['النار','الطعام','المال','العلم'], correct:0, diff:'medium' },
+            { q:'يمشي بدون صوت؟', opts:['الهواء','الشبح','الضوء','الحلم'], correct:0, diff:'medium' },
+            { q:'يطير بالنهار ينام بالليل؟', opts:['الطائر','الفراشة','الشمس','الطائرة'], correct:0, diff:'medium' },
+            { q:'زاد غلا؟', opts:['الذهب','النفط','العلم','الألم'], correct:0, diff:'medium' },
+            { q:'نقص زاد؟', opts:['العقل','المال','الوزن','الطعام'], correct:0, diff:'medium' },
+            { q:'يضحك وما يبتسمش؟', opts:['الوردة','القمر','الطفل','المهرج'], correct:0, diff:'medium' },
+            { q:'يعيط بدون دموع؟', opts:['السحاب','الطفل','الحجر','التمثال'], correct:0, diff:'medium' },
+            { q:'يتشرى وما يتاعش؟', opts:['العلم','الهواء','الماء','الذهب'], correct:0, diff:'medium' },
+            { q:'ما يتقاسش؟', opts:['الحب','الهواء','الزمن','المسافة'], correct:0, diff:'medium' },
+            { q:'بلا روح بيتحرك؟', opts:['السيارة','الريح','النهر','الدمية'], correct:0, diff:'medium' },
+            { q:'تاخده يديك؟', opts:['المعرفة','الطعام','المال','الحب'], correct:0, diff:'medium' },
+            { q:'ما يتمسكش؟', opts:['الظل','الماء','الهواء','النار'], correct:0, diff:'medium' },
+            { q:'صوته ما يتسمعش لكنه يتسمع؟', opts:['الفكرة','الصدى','القلب','الهمس'], correct:0, diff:'medium' },
+            { q:'يتوقف يموت؟', opts:['القلب','الوقت','النهر','النار'], correct:0, diff:'medium' },
+            { q:'يعيش بدون أكل؟', opts:['النار','الحجر','الظل','الماء'], correct:0, diff:'medium' },
+            { q:'ما يتكسرش؟', opts:['الماء','الهواء','الضوء','الزمن'], correct:0, diff:'medium' },
+            { q:'ينطفي يموت؟', opts:['النار','الشمس','القمر','المصباح'], correct:0, diff:'medium' },
+            { q:'ما يملكش ويديك؟', opts:['الشمس','الشجرة','الأرض','البحر'], correct:0, diff:'medium' },
+            { q:'يتولد من المية؟', opts:['السمك','الثلج','الضفدع','البعوض'], correct:0, diff:'medium' },
+            { q:'لا يتكسر (نحو)؟', opts:['المبتدأ','الحجر','الحديد','الألماس'], correct:0, diff:'hard' },
+            { q:'كله ينفع ونصه يموت؟', opts:['سمسم','فلفل','بيض','تفاح'], correct:0, diff:'hard' },
+            { q:'ما يجريش ويمشي؟', opts:['الوقت','النهر','السحاب','الظل'], correct:0, diff:'hard' },
+            { q:'بلا وزن؟', opts:['الفراغ','الهواء','النار','الضوء'], correct:0, diff:'hard' },
+            { q:'بلا نهاية؟', opts:['الأعداد','الفضاء','الوقت','الخيال'], correct:0, diff:'hard' },
+            { q:'له بداية وليس له نهاية؟', opts:['النهر','الدائرة','الوقت','الكون'], correct:0, diff:'hard' },
+            { q:'ضاع ما يرجعش؟', opts:['الوقت','الصحة','الشرف','المال'], correct:0, diff:'hard' },
+            { q:'يتقاس وما يتشافش؟', opts:['الذكاء','العمر','الوزن','الطول'], correct:0, diff:'hard' },
+            { q:'زاد خف؟', opts:['العقل','الظل','الهواء','النور'], correct:0, diff:'hard' },
+            { q:'ما يتمسكش ويأثر؟', opts:['الجاذبية','الحب','الزمن','الهواء'], correct:0, diff:'hard' },
+            { q:'يركض وما يتحركش؟', opts:['الظل','الحصان','الزمن','القلب'], correct:0, diff:'hard' },
+            { q:'يتقطع وينمو؟', opts:['الشعر','الشجر','النهر','الطريق'], correct:0, diff:'hard' },
+            { q:'يدخل وما يطلعش؟', opts:['العمر','السهم','الظل','الماء'], correct:0, diff:'hard' },
+            { q:'لا ينام ولا يصحى؟', opts:['الشمس','القلب','النار','القمر'], correct:0, diff:'hard' },
+            { q:'يتولد يموت يرجع؟', opts:['اليوم','النبات','الإنسان','الفراشة'], correct:0, diff:'hard' },
+            { q:'يتشاف في الضوء بس؟', opts:['الظل','النجوم','الألوان','الأشعة'], correct:0, diff:'hard' },
+            { q:'نهاية بلا بداية؟', opts:['الدائرة','المستقيم','الوقت','الموت'], correct:0, diff:'hard' },
+            { q:'ما يتكسرش بس بيحطم؟', opts:['القلب','الزجاج','الأمل','العهد'], correct:0, diff:'hard' },
+            { q:'يتسمع وما يتشافش؟', opts:['الصوت','الهواء','الروح','الفكرة'], correct:0, diff:'hard' },
+            { q:'كثر رخص؟', opts:['الكلام','المال','الذهب','النفط'], correct:0, diff:'hard' },
+            { q:'قل غلا؟', opts:['الذهب','الماس','النفط','الماء'], correct:0, diff:'hard' },
+            { q:'لا يتقاس ولا يتلمس؟', opts:['الحب','الروح','الزمن','الفكر'], correct:0, diff:'hard' },
+            { q:'يعيش في الضلمة؟', opts:['الخفاش','النجوم','الخوف','الجريمة'], correct:0, diff:'hard' },
+            { q:'ما يوقفش؟', opts:['الزمن','القلب','النهر','الريح'], correct:0, diff:'hard' },
+            { q:'يظهر يختفي؟', opts:['الظلام','النجوم','الخوف','الجهل'], correct:0, diff:'hard' },
+            { q:'يقع وما يتكسرش؟', opts:['المطر','الظل','الثلج','الورق'], correct:0, diff:'hard' },
+            { q:'ما يتشراش؟', opts:['الصحة','الحب','الوقت','المعرفة'], correct:0, diff:'hard' },
+            { q:'يموت وما يتدفنش؟', opts:['النار','الهواء','الضوء','الظل'], correct:0, diff:'hard' },
+            { q:'تاخد منه يكبر؟', opts:['الحفرة','النار','العمر','الظل'], correct:0, diff:'hard' },
+            { q:'ما يتشراش بالفلوس؟', opts:['الصحة','الحب','الوقت','الأخلاق'], correct:0, diff:'hard' },
+            { q:'زاد نقص تاني؟', opts:['العمر','الظل','النور','الجهل'], correct:0, diff:'hard' },
+            { q:'فقدته مش هيرجع؟', opts:['الوقت','الشباب','الثقة','الحياة'], correct:0, diff:'hard' },
+            { q:'يمشي بلا رجلين ويعيط بلا عينين؟', opts:['السحاب','النهر','الريح','الدخان'], correct:0, diff:'hard' }
         ];
 
-        // ==================== الاتصال ====================
+        // ==================== بدء الاتصال ====================
         function init() {
-            const params = new URLSearchParams(window.location.search);
-            roomId = params.get('room');
-            if (!roomId) return alert('❌ لا يوجد كود غرفة!'), (window.location.href = 'index.html');
+            const p = new URLSearchParams(location.search);
+            roomId = p.get('room');
+            if (!roomId) return goHome();
 
             try {
-                gameConfig = JSON.parse(localStorage.getItem('gameConfig_' + roomId));
-                myPlayerInfo = JSON.parse(localStorage.getItem('myPlayerInfo'));
+                config = JSON.parse(localStorage.getItem('gameConfig_' + roomId));
+                myInfo = JSON.parse(localStorage.getItem('myPlayerInfo'));
             } catch(e) {
-                return alert('❌ بيانات تالفة!'), (window.location.href = 'index.html');
+                return goHome();
             }
 
-            if (!gameConfig || !myPlayerInfo) {
-                return alert('❌ انتهت الجلسة!'), (window.location.href = 'index.html');
-            }
+            if (!config || !myInfo) return goHome();
 
-            totalRounds = gameConfig.totalRounds || 15;
-            currentRound = parseInt(localStorage.getItem('currentRound_' + roomId) || '0');
-            allScores = JSON.parse(localStorage.getItem('scores_' + roomId) || '{}');
-            myScore = allScores[myPlayerInfo.peerId] || 0;
+            totalRounds = config.totalRounds || 15;
+            round = +(localStorage.getItem('currentRound_' + roomId) || 0);
+            scores = JSON.parse(localStorage.getItem('scores_' + roomId) || '{}');
+            myScore = scores[myInfo.peerId] || 0;
 
-            // إنشاء اتصال PeerJS مع TURN server احتياطي
-            peer = new Peer(myPlayerInfo.peerId, {
+            updateUI();
+
+            // PeerJS
+            peer = new Peer(myInfo.peerId, {
+                debug: 0,
                 config: {
                     iceServers: [
                         { urls: 'stun:stun.l.google.com:19302' },
                         { urls: 'stun:stun1.l.google.com:19302' },
-                        {
-                            urls: 'turn:openrelay.metered.ca:80',
-                            username: 'openrelayproject',
-                            credential: 'openrelayproject'
-                        }
+                        { urls: 'stun:stun2.l.google.com:19302' },
+                        { urls: 'stun:stun3.l.google.com:19302' },
+                        { urls: 'stun:stun4.l.google.com:19302' }
                     ]
                 }
             });
 
             peer.on('open', (id) => {
                 console.log('✅ متصل:', id);
-                document.getElementById('connectionStatus').textContent = '✅ متصل';
-                setTimeout(() => document.getElementById('connectionStatus').style.display = 'none', 2000);
+                updateStatus('✅ متصل!', true);
 
-                if (myPlayerInfo.isHost) {
+                if (myInfo.isHost) {
                     peer.on('connection', (conn) => {
-                        setupConnection(conn);
+                        console.log('📞 لاعب جديد:', conn.peer);
+                        setupConn(conn);
                     });
+                    // ابدأ اللعبة بعد ثانية
+                    setTimeout(() => {
+                        if (Object.keys(conns).length >= config.players.length - 1) {
+                            loadPuzzle();
+                        } else if (config.players.length === 1) {
+                            loadPuzzle();
+                        }
+                    }, 2000);
                 } else {
-                    // الاتصال بالمضيف
-                    const host = gameConfig.players.find(p => p.isHost);
+                    // اتصل بالمضيف
+                    const host = config.players.find(pl => pl.isHost);
                     if (host && host.peerId !== id) {
                         setTimeout(() => {
+                            console.log('📞 جاري الاتصال بالمضيف:', host.peerId);
                             const conn = peer.connect(host.peerId, { reliable: true });
-                            setupConnection(conn);
-                        }, 1000);
+                            setupConn(conn);
+                        }, 1500);
                     }
                 }
             });
 
-            peer.on('error', (err) => {
-                console.error('❌ خطأ:', err);
-                document.getElementById('connectionStatus').textContent = '❌ خطأ في الاتصال - جاري المحاولة...';
-                document.getElementById('connectionStatus').style.display = 'block';
+            peer.on('error', (e) => {
+                console.error('❌ خطأ PeerJS:', e);
+                updateStatus('❌ خطأ: ' + e.type, false);
             });
 
             peer.on('disconnected', () => {
-                document.getElementById('connectionStatus').textContent = '🟡 انقطع الاتصال - جاري الإعادة...';
-                document.getElementById('connectionStatus').style.display = 'block';
+                updateStatus('🟡 انقطع - جاري إعادة الاتصال...', false);
                 setTimeout(() => peer.reconnect(), 2000);
             });
         }
 
-        function setupConnection(conn) {
+        function setupConn(conn) {
             conn.on('open', () => {
-                console.log('📞 اتصال مع:', conn.peer);
-                connections[conn.peer] = conn;
+                console.log('📞 تم الاتصال:', conn.peer);
+                conns[conn.peer] = conn;
+                updateStatus('✅ متصل بجميع اللاعبين', true);
 
-                if (Object.keys(connections).length >= gameConfig.players.length - 1) {
-                    document.getElementById('connectionStatus').textContent = '✅ جميع اللاعبين متصلين';
-                    setTimeout(() => document.getElementById('connectionStatus').style.display = 'none', 2000);
-                }
-
-                updateUI();
-                if (myPlayerInfo.isHost) {
-                    loadPuzzle();
+                if (!myInfo.isHost) {
+                    // اطلب اللغز الحالي من المضيف
+                    conn.send({ type: 'reqPuzzle' });
                 } else {
-                    conn.send({ type: 'requestPuzzle' });
+                    // المضيف يتأكد إن كل اللاعبين اتصلوا
+                    if (Object.keys(conns).length >= config.players.length - 1) {
+                        loadPuzzle();
+                    }
                 }
             });
 
-            conn.on('data', (data) => {
-                handleMessage(data, conn.peer);
-            });
+            conn.on('data', (data) => handleMsg(data, conn.peer));
 
             conn.on('close', () => {
-                delete connections[conn.peer];
-                document.getElementById('connectionStatus').textContent = '🟡 لاعب غادر';
-                document.getElementById('connectionStatus').style.display = 'block';
+                console.log('🔌 قطع الاتصال:', conn.peer);
+                delete conns[conn.peer];
+                updateStatus('🟡 لاعب غادر', false);
+            });
+
+            conn.on('error', (e) => {
+                console.error('❌ خطأ اتصال:', e);
             });
         }
 
-        function broadcast(data) {
-            Object.values(connections).forEach(c => { if (c.open) c.send(data); });
+        function sendAll(data) {
+            Object.values(conns).forEach(c => { if (c.open) c.send(data); });
         }
 
-        function handleMessage(data, from) {
+        function handleMsg(data, from) {
+            console.log('📩 رسالة:', data.type, 'من:', from);
+            
             switch(data.type) {
-                case 'requestPuzzle':
-                    if (myPlayerInfo.isHost && isPuzzleActive) {
-                        const p = JSON.parse(localStorage.getItem('currentPuzzle_' + roomId));
-                        if (p && connections[from]) connections[from].send({ type:'newPuzzle', puzzle: p });
+                case 'reqPuzzle':
+                    if (myInfo.isHost && active) {
+                        const sp = localStorage.getItem('currentPuzzle_' + roomId);
+                        if (sp && conns[from]) {
+                            conns[from].send({ type: 'puzzle', data: JSON.parse(sp) });
+                        }
                     }
                     break;
-                case 'newPuzzle':
-                    if (!myPlayerInfo.isHost) displayPuzzle(data.puzzle);
+
+                case 'puzzle':
+                    if (!myInfo.isHost && data.data.round === round) {
+                        displayPuzzle(data.data);
+                    }
                     break;
-                case 'scoreUpdate':
-                    allScores[data.peerId] = data.score;
-                    localStorage.setItem('scores_' + roomId, JSON.stringify(allScores));
+
+                case 'score':
+                    scores[data.id] = data.sc;
+                    localStorage.setItem('scores_' + roomId, JSON.stringify(scores));
                     updatePlayersBar();
-                    if (data.peerId === myPlayerInfo.peerId) {
-                        myScore = data.score;
+                    if (data.id === myInfo.peerId) {
+                        myScore = data.sc;
                         document.getElementById('scoreValue').textContent = myScore;
                     }
                     break;
-                case 'nextRound':
-                    currentRound = data.round;
-                    localStorage.setItem('currentRound_' + roomId, currentRound);
+
+                case 'next':
+                    round = data.r;
+                    localStorage.setItem('currentRound_' + roomId, round);
                     updateUI();
-                    if (myPlayerInfo.isHost) loadPuzzle();
+                    if (myInfo.isHost) loadPuzzle();
                     break;
-                case 'gameOver':
-                    currentRound = totalRounds;
-                    endGame(data.finalScores);
+
+                case 'end':
+                    round = totalRounds;
+                    endGame(data.sc);
                     break;
             }
         }
 
-        // ==================== واجهة المستخدم ====================
+        function updateStatus(msg, hide) {
+            const el = document.getElementById('status');
+            el.textContent = msg;
+            el.style.display = 'block';
+            if (hide) {
+                setTimeout(() => { el.style.display = 'none'; }, 2500);
+            }
+        }
+
+        // ==================== الواجهة ====================
         function updateUI() {
-            document.getElementById('roundInfo').textContent = `🎯 جولة ${currentRound + 1}/${totalRounds}`;
+            document.getElementById('roundInfo').textContent = `🎯 جولة ${round + 1}/${totalRounds}`;
             document.getElementById('scoreValue').textContent = myScore;
-            document.getElementById('progressFill').style.width = Math.min((currentRound/totalRounds)*100, 100) + '%';
+            document.getElementById('progressFill').style.width = Math.min((round/totalRounds)*100, 100) + '%';
             updatePlayersBar();
         }
 
         function updatePlayersBar() {
-            const players = gameConfig.players.map(p => ({...p, score: allScores[p.id] || 0})).sort((a,b) => b.score - a.score);
+            const players = config.players.map(p => ({...p, score: scores[p.id] || 0})).sort((a,b) => b.score - a.score);
             document.getElementById('playersBar').innerHTML = players.map((p,i) => `
-                <div class="player-chip ${i===0&&p.score>0?'top-player':''}">
-                    <div class="chip-name" title="${p.name}">${p.name}</div>
-                    <div class="chip-score">${p.score}</div>
+                <div class="player-chip ${i===0 && p.score>0 ? 'lead' : ''}">
+                    <div class="pname" title="${p.name}">${p.name}</div>
+                    <div class="pscore">${p.score}</div>
                 </div>
             `).join('');
         }
 
-        // ==================== الألغاز ====================
+        // ==================== اللغز ====================
         function loadPuzzle() {
-            if (!myPlayerInfo.isHost || currentRound >= totalRounds) {
-                if (currentRound >= totalRounds) endGame();
+            if (!myInfo.isHost || round >= totalRounds) {
+                if (round >= totalRounds) endGame();
                 return;
             }
 
-            const p = PUZZLES[Math.floor(Math.random() * PUZZLES.length)];
-            const puzzleData = { q:p.q, opts:p.opts, correct:p.correct, diff:p.diff, round:currentRound, timestamp:Date.now() };
+            const pz = PUZZLES[Math.floor(Math.random() * PUZZLES.length)];
+            const data = {
+                q: pz.q,
+                opts: pz.opts,
+                correct: pz.correct,
+                diff: pz.diff,
+                round: round,
+                time: Date.now()
+            };
 
-            localStorage.setItem('currentPuzzle_' + roomId, JSON.stringify(puzzleData));
+            localStorage.setItem('currentPuzzle_' + roomId, JSON.stringify(data));
             localStorage.setItem('puzzleAnswered_' + roomId, 'false');
-            broadcast({ type:'newPuzzle', puzzle: puzzleData });
-            displayPuzzle(puzzleData);
+            sendAll({ type: 'puzzle', data: data });
+            displayPuzzle(data);
         }
 
         function displayPuzzle(data) {
-            isPuzzleActive = true;
-            hasAnswered = false;
+            active = true;
+            answered = false;
             timeLeft = 15;
 
             const badge = document.getElementById('diffBadge');
             badge.textContent = data.diff === 'easy' ? '🟢 سهل' : data.diff === 'medium' ? '🟡 متوسط' : '🔴 صعب';
-            badge.className = 'difficulty-badge ' + (data.diff==='easy'?'diff-easy':data.diff==='medium'?'diff-medium':'diff-hard');
+            badge.className = 'diff-tag ' + (data.diff==='easy'?'diff-easy':data.diff==='medium'?'diff-medium':'diff-hard');
 
             document.getElementById('questionText').textContent = data.q;
             document.getElementById('feedbackMsg').textContent = '';
-            document.getElementById('feedbackMsg').className = 'feedback-msg';
+            document.getElementById('feedbackMsg').className = 'feedback';
 
             document.getElementById('answersGrid').innerHTML = data.opts.map((opt, i) => `
-                <button class="answer-btn" onclick="submitAnswer(${i}, ${data.correct}, '${data.diff}')">${opt}</button>
+                <button class="ans-btn" onclick="answer(${i}, ${data.correct}, '${data.diff}')">${opt}</button>
             `).join('');
 
             document.getElementById('timerBox').classList.remove('urgent');
@@ -688,57 +714,65 @@
         }
 
         function startTimer() {
-            clearInterval(timerInterval);
+            clearInterval(timer);
             timeLeft = 15;
             document.getElementById('timerValue').textContent = timeLeft;
-            timerInterval = setInterval(() => {
+            
+            timer = setInterval(() => {
                 timeLeft--;
                 document.getElementById('timerValue').textContent = timeLeft;
-                if (timeLeft <= 5) document.getElementById('timerBox').classList.add('urgent');
+                
+                if (timeLeft <= 5) {
+                    document.getElementById('timerBox').classList.add('urgent');
+                }
                 if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    if (!hasAnswered) timeout();
+                    clearInterval(timer);
+                    if (!answered) timeout();
                 }
             }, 1000);
         }
 
         function timeout() {
-            isPuzzleActive = false;
-            hasAnswered = true;
-            document.querySelectorAll('.answer-btn').forEach(b => b.classList.add('disabled'));
-            document.getElementById('feedbackMsg').textContent = '⏰ انتهى الوقت!';
-            document.getElementById('feedbackMsg').className = 'feedback-msg timeout';
+            active = false;
+            answered = true;
+            document.querySelectorAll('.ans-btn').forEach(b => b.classList.add('locked'));
+            const fb = document.getElementById('feedbackMsg');
+            fb.textContent = '⏰ انتهى الوقت!';
+            fb.className = 'feedback wait';
             goNext();
         }
 
-        function submitAnswer(chosen, correct, diff) {
-            if (!isPuzzleActive || hasAnswered) return;
-            hasAnswered = true;
-            isPuzzleActive = false;
-            clearInterval(timerInterval);
+        function answer(chosen, correct, diff) {
+            if (!active || answered) return;
+            answered = true;
+            active = false;
+            clearInterval(timer);
 
-            document.querySelectorAll('.answer-btn').forEach((btn, i) => {
-                btn.classList.add('disabled');
+            document.querySelectorAll('.ans-btn').forEach((btn, i) => {
+                btn.classList.add('locked');
                 if (i === correct) btn.classList.add('correct');
                 if (i === chosen && chosen !== correct) btn.classList.add('wrong');
             });
 
             const fb = document.getElementById('feedbackMsg');
+            
             if (chosen === correct) {
-                const base = diff==='easy'?100:diff==='medium'?200:300;
-                const earned = base + (timeLeft * 10);
+                const base = diff === 'easy' ? 100 : diff === 'medium' ? 200 : 300;
+                const bonus = timeLeft * 10;
+                const earned = base + bonus;
                 myScore += earned;
-                fb.textContent = `✅ صحيح! +${earned} نقطة`;
-                fb.className = 'feedback-msg success';
+                
+                fb.textContent = `✅ صح! +${earned} نقطة`;
+                fb.className = 'feedback good';
             } else {
-                fb.textContent = '❌ خطأ!';
-                fb.className = 'feedback-msg error';
+                fb.textContent = '❌ غلط!';
+                fb.className = 'feedback bad';
             }
 
-            allScores = JSON.parse(localStorage.getItem('scores_' + roomId) || '{}');
-            allScores[myPlayerInfo.peerId] = myScore;
-            localStorage.setItem('scores_' + roomId, JSON.stringify(allScores));
-            broadcast({ type:'scoreUpdate', peerId: myPlayerInfo.peerId, score: myScore });
+            scores = JSON.parse(localStorage.getItem('scores_' + roomId) || '{}');
+            scores[myInfo.peerId] = myScore;
+            localStorage.setItem('scores_' + roomId, JSON.stringify(scores));
+            sendAll({ type: 'score', id: myInfo.peerId, sc: myScore });
 
             document.getElementById('scoreValue').textContent = myScore;
             updatePlayersBar();
@@ -748,11 +782,12 @@
 
         function goNext() {
             setTimeout(() => {
-                if (!myPlayerInfo.isHost) return;
-                currentRound++;
-                localStorage.setItem('currentRound_' + roomId, currentRound);
-                broadcast({ type:'nextRound', round: currentRound });
-                if (currentRound >= totalRounds) {
+                if (!myInfo.isHost) return;
+                round++;
+                localStorage.setItem('currentRound_' + roomId, round);
+                sendAll({ type: 'next', r: round });
+                
+                if (round >= totalRounds) {
                     endGame();
                 } else {
                     updateUI();
@@ -762,30 +797,31 @@
         }
 
         function endGame(hostScores) {
-            clearInterval(timerInterval);
-            isPuzzleActive = false;
+            clearInterval(timer);
+            active = false;
 
             let results;
             if (hostScores) {
-                results = gameConfig.players.map(p => ({...p, score: hostScores[p.id] || 0})).sort((a,b) => b.score - a.score);
+                results = config.players.map(p => ({...p, score: hostScores[p.id] || 0})).sort((a,b) => b.score - a.score);
             } else {
-                allScores = JSON.parse(localStorage.getItem('scores_' + roomId) || '{}');
-                results = gameConfig.players.map(p => ({...p, score: allScores[p.id] || 0})).sort((a,b) => b.score - a.score);
-                if (myPlayerInfo.isHost) {
-                    const so = {};
-                    results.forEach(p => so[p.id] = p.score);
-                    broadcast({ type:'gameOver', finalScores: so });
+                scores = JSON.parse(localStorage.getItem('scores_' + roomId) || '{}');
+                results = config.players.map(p => ({...p, score: scores[p.id] || 0})).sort((a,b) => b.score - a.score);
+                if (myInfo.isHost) {
+                    const sc = {};
+                    results.forEach(p => sc[p.id] = p.score);
+                    sendAll({ type: 'end', sc: sc });
                 }
             }
 
-            document.getElementById('gameOverOverlay').classList.add('show');
-            document.getElementById('finalTitle').textContent = `🏆 ${results[0].name} هو البطل!`;
+            document.getElementById('endOverlay').classList.add('show');
+            document.getElementById('finalTitle').textContent = `🏆 ${results[0].name} فاز!`;
+            
             const medals = ['🥇','🥈','🥉'];
             document.getElementById('rankingList').innerHTML = results.map((p,i) => `
-                <div class="rank-row ${i===0?'winner-row':''}">
-                    <span class="rank-medal">${i<3?medals[i]:'#'+(i+1)}</span>
-                    <span class="rank-name">${p.name}</span>
-                    <span class="rank-points">${p.score} نقطة</span>
+                <div class="rank-item ${i===0?'winner':''}">
+                    <span class="medal">${i<3?medals[i]:'#'+(i+1)}</span>
+                    <span class="rname">${p.name}</span>
+                    <span class="rpoints">${p.score} نقطة</span>
                 </div>
             `).join('');
 
@@ -793,24 +829,29 @@
         }
 
         function restartGame() {
-            currentRound = 0;
+            round = 0;
             myScore = 0;
-            allScores = {};
+            scores = {};
             localStorage.setItem('currentRound_'+roomId, '0');
             localStorage.setItem('scores_'+roomId, '{}');
             localStorage.removeItem('currentPuzzle_'+roomId);
-            localStorage.removeItem('puzzleAnswered_'+roomId);
-            document.getElementById('gameOverOverlay').classList.remove('show');
+            document.getElementById('endOverlay').classList.remove('show');
             updateUI();
-            if (myPlayerInfo.isHost) {
-                broadcast({ type:'nextRound', round: 0 });
+            if (myInfo.isHost) {
+                sendAll({ type:'next', r:0 });
                 loadPuzzle();
             }
         }
 
+        function goHome() {
+            Object.values(conns).forEach(c => c.close());
+            if (peer) peer.destroy();
+            window.location.href = 'index.html';
+        }
+
         window.addEventListener('load', init);
         window.addEventListener('beforeunload', () => {
-            Object.values(connections).forEach(c => c.close());
+            Object.values(conns).forEach(c => c.close());
             if (peer) peer.destroy();
         });
     </script>
